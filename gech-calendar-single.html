@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GECH PRO CALENDAR</title>
+<style>
+/* GECH PRO CALENDAR - style.css
+   Palette: Ethiopian green / gold / red. Mobile-first. */
+:root{--bg:#f4f6f2;--card:#fff;--tx:#17201b;--mu:#66746b;--bd:#dfe6df;--pr:#0f6b4f;--gold:#e8a317;--red:#c8372d;--sh:0 2px 10px rgba(20,50,35,.08)}
+[data-theme=dark]{--bg:#0c1411;--card:#15201b;--tx:#e6efe9;--mu:#92a39a;--bd:#243229;--pr:#2fa57d;--sh:0 2px 10px rgba(0,0,0,.5)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Ethiopic",Nyala,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;transition:background .3s,color .3s}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#0f6b4f;color:#fff}
+[data-theme=dark] .top{background:#0b4a37}
+.top h1{font-size:1.05rem;letter-spacing:.5px}.top h1 span{color:var(--gold)}
+.actions{display:flex;gap:4px}
+.actions button{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);font-size:1rem;color:#fff;transition:transform .15s,background .15s}
+.actions button:active{transform:scale(.9);background:rgba(255,255,255,.3)}
+.stripe{height:4px;background:linear-gradient(90deg,#0f6b4f 33%,#e8a317 33% 66%,#c8372d 66%)}
+.layout{display:grid;gap:12px;padding:12px;max-width:1200px;margin:auto}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.nav,.tabs{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.nav button,.tabs button{padding:9px 13px;font-weight:600}
+.nav button+button,.tabs button+button{border-left:1px solid var(--bd)}
+.tabs button.on{background:var(--pr);color:#fff}
+.ttl{order:-1;flex-basis:100%}.ttl h2{font-size:1.35rem}.ttl p{color:var(--mu);font-size:.85rem}
+.filters{display:flex;gap:8px;margin:10px 0}
+.filters input{flex:1;min-width:0}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+.view.fade{animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* category colours */
+.c-work{--c:#2f6fdb}.c-personal{--c:#0f9d6b}.c-meeting{--c:#e8a317}.c-birthday{--c:#d6408b}.c-other{--c:#7a5af8}
+/* month grid */
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;background:var(--bd);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.wd{background:var(--card);text-align:center;padding:6px 0;font-size:.75rem;color:var(--mu);font-weight:600}
+.cell{background:var(--card);min-height:62px;padding:3px;cursor:pointer;overflow:hidden}
+.cell.dim{opacity:.45}
+.cn{display:flex;justify-content:space-between;align-items:baseline;font-size:.8rem}
+.cn i{font-style:normal;font-size:.62rem;color:var(--mu)}
+.cell.today{box-shadow:inset 0 0 0 2px var(--red)}
+.cell.today .cn b{background:var(--red);color:#fff;border-radius:50%;padding:0 5px}
+.chip{margin-top:2px;padding:1px 4px;border-radius:5px;font-size:.66rem;border-left:3px solid var(--c,var(--red));background:var(--bd);background:color-mix(in srgb,var(--c,var(--red)) 18%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.hol{--c:var(--red)}
+.more{font-size:.62rem;color:var(--mu)}
+/* week / day */
+.wgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.dayblock{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;box-shadow:var(--sh)}
+.dayblock.is-today{border-color:var(--red)}
+.dh{display:flex;justify-content:space-between;gap:6px;margin-bottom:8px;font-size:.9rem}.dh span{color:var(--mu);font-size:.75rem}
+.hol{color:var(--red);font-size:.8rem;font-weight:600;margin-bottom:6px}
+.muted{color:var(--mu);font-size:.85rem;margin:6px 0}
+.card-ev{display:flex;gap:6px;margin-bottom:8px;padding:8px;border-radius:10px;border-left:4px solid var(--c);background:var(--bd);background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.eb{flex:1;min-width:0;cursor:pointer}.et{font-weight:700;overflow-wrap:anywhere}.em,.ed{font-size:.78rem;color:var(--mu);margin-top:2px;overflow-wrap:anywhere}
+.tag{display:inline-block;margin-top:4px;font-size:.68rem;padding:1px 7px;border-radius:20px;background:var(--c);color:#fff}
+.ea{display:flex;flex-direction:column;gap:2px}.ea button{font-size:1rem;padding:4px}
+.mini{color:var(--pr);font-weight:600;padding:4px 0}
+/* sidebar */
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:var(--sh)}
+.panel h3{margin-bottom:8px;font-size:1rem}
+.tbox{display:flex;gap:12px;align-items:center;font-size:.85rem;line-height:1.5}
+.big{font-size:2.6rem;font-weight:800;color:var(--red);line-height:1}
+.tbox span{color:var(--mu)}.tbox .hol{margin:0}
+#upcoming{list-style:none}
+#upcoming li{padding:7px 8px;margin-bottom:6px;border-left:4px solid var(--c,var(--bd));border-radius:6px;background:var(--bg);cursor:pointer;display:flex;flex-direction:column}
+#upcoming small{color:var(--mu)}
+/* floating button + modal */
+#fab{position:fixed;right:16px;bottom:18px;width:58px;height:58px;border-radius:50%;background:var(--gold);color:#1b1500;font-size:1.9rem;box-shadow:0 6px 16px rgba(0,0,0,.3);z-index:15;transition:transform .15s}
+#fab:active{transform:scale(.9)}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.modal[hidden]{display:none}
+.sheet{background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:16px;border-radius:18px 18px 0 0;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px)}to{transform:none}}
+.sheet h3{margin-bottom:10px}
+.sheet label{display:block;margin-bottom:10px;font-size:.8rem;color:var(--mu);flex:1}
+.sheet label input,.sheet label select,.sheet label textarea{margin-top:3px;color:var(--tx)}
+.row{display:flex;gap:10px}
+.btns{display:flex;gap:8px;justify-content:flex-end}
+.btns button{padding:10px 16px;border-radius:10px;font-weight:600}
+.btns[hidden],.btns button[hidden]{display:none}
+.primary{background:var(--pr);color:#fff}.ghost{background:var(--bd)}.danger{background:var(--red);color:#fff;margin-right:auto}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:#222;color:#fff;padding:10px 16px;border-radius:24px;font-size:.85rem;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* small phones: month chips become colour bars */
+@media(max-width:600px){.chip{font-size:0;height:5px;padding:0;border-left-width:0;background:var(--c,var(--red))}.cell{min-height:54px}}
+@media(min-width:900px){.layout{grid-template-columns:1fr 300px}.modal{align-items:center}.sheet{border-radius:18px}.ttl{order:0;flex-basis:auto}.cell{min-height:96px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<!-- Header: brand + utility buttons -->
+<header class="top">
+  <h1>GECH PRO <span>CALENDAR</span></h1>
+  <div class="actions">
+    <button id="btnLang" data-tt="tLang">አማ</button>
+    <button id="btnTheme" data-tt="tTheme">🌙</button>
+    <button id="btnNotify" data-tt="tNotify">🔔</button>
+    <button id="btnExport" data-tt="tExport">⬇️</button>
+    <button id="btnImport" data-tt="tImport">⬆️</button>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
+  </div>
+</header>
+<div class="stripe"></div>
+
+<main class="layout">
+  <section class="main">
+    <div class="bar">
+      <div class="nav">
+        <button id="prev" aria-label="Previous">‹</button>
+        <button id="today" data-i18n="today">Today</button>
+        <button id="next" aria-label="Next">›</button>
+      </div>
+      <div class="ttl"><h2 id="title"></h2><p id="sub"></p></div>
+      <div class="tabs" id="tabs">
+        <button data-view="month" data-i18n="month">Month</button>
+        <button data-view="week" data-i18n="week">Week</button>
+        <button data-view="day" data-i18n="day">Day</button>
+      </div>
+    </div>
+    <div class="filters">
+      <input id="search" type="search" placeholder="Search">
+      <select id="filterCat"></select>
+    </div>
+    <div id="view" class="view"></div>
+  </section>
+
+  <aside class="side">
+    <div class="panel"><h3 data-i18n="todayIs">Today</h3><div id="todayBox" class="tbox"></div></div>
+    <div class="panel"><h3 data-i18n="upcoming">Upcoming</h3><ul id="upcoming"></ul></div>
+  </aside>
+</main>
+
+<button id="fab" aria-label="Add event">＋</button>
+
+<!-- Add / Edit event dialog -->
+<div id="modal" class="modal" hidden>
+  <form id="evForm" class="sheet" novalidate>
+    <h3 id="mTitle"></h3>
+    <label><span data-i18n="title">Title</span><input id="fTitle" maxlength="80"></label>
+    <label><span data-i18n="date">Date</span><input id="fDate" type="date"></label>
+    <div class="row">
+      <label><span data-i18n="start">Start</span><input id="fStart" type="time"></label>
+      <label><span data-i18n="end">End</span><input id="fEnd" type="time"></label>
+    </div>
+    <label><span data-i18n="location">Location</span><input id="fLoc" maxlength="80"></label>
+    <div class="row">
+      <label><span data-i18n="category">Category</span><select id="fCat"></select></label>
+      <label><span data-i18n="reminder">Reminder</span><select id="fRem"></select></label>
+    </div>
+    <label><span data-i18n="desc">Description</span><textarea id="fDesc" rows="3"></textarea></label>
+    <div class="btns">
+      <button type="button" id="btnDelete" class="danger" data-i18n="del">Delete</button>
+      <button type="button" id="btnCancel" class="ghost" data-i18n="cancel">Cancel</button>
+      <button type="submit" class="primary" data-i18n="save">Save</button>
+    </div>
+  </form>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* GECH PRO CALENDAR - script.js
+   Sections: 1 text/data, 2 storage+state, 3 date helpers, 4 rendering,
+   5 event dialog, 6 reminders, 7 backup, 8 wiring. */
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- 1. Translations and calendar data ---------- */
+const TXT = {
+  en: { today:'Today', month:'Month', week:'Week', day:'Day', search:'Search events…', allCats:'All categories',
+    todayIs:'Today', upcoming:'Upcoming events', none:'No events', events:'events', add:'Add event', edit:'Edit event',
+    title:'Title', date:'Date', start:'Start time', end:'End time', location:'Location', category:'Category',
+    reminder:'Reminder', desc:'Description', save:'Save', cancel:'Cancel', del:'Delete',
+    confirmDel:'Tap Delete again to confirm', saved:'Event saved', deleted:'Event deleted',
+    exported:'Backup downloaded', imported:'{n} events imported', badFile:'Invalid backup file',
+    needTitle:'Enter a title and a date', endErr:'End time must be after start time',
+    notifyOn:'Notifications enabled', notifyOff:'Notifications are blocked or unsupported', eth:'Ethiopian',
+    remnone:'No reminder', rem0:'At start time', rem10:'10 minutes before', rem60:'1 hour before', rem1440:'1 day before',
+    work:'Work', personal:'Personal', meeting:'Meeting', birthday:'Birthday', other:'Other',
+    tLang:'Language', tTheme:'Dark / light mode', tNotify:'Enable notifications', tExport:'Export backup', tImport:'Import backup' },
+  am: { today:'ዛሬ', month:'ወር', week:'ሳምንት', day:'ዕለት', search:'ክስተቶችን ፈልግ…', allCats:'ሁሉም ምድቦች',
+    todayIs:'ዛሬ', upcoming:'መጪ ክስተቶች', none:'ምንም ክስተት የለም', events:'ክስተቶች', add:'ክስተት ጨምር', edit:'ክስተት አስተካክል',
+    title:'ርዕስ', date:'ቀን', start:'የመጀመሪያ ሰዓት', end:'የመጨረሻ ሰዓት', location:'ቦታ', category:'ምድብ',
+    reminder:'ማስታወሻ', desc:'መግለጫ', save:'አስቀምጥ', cancel:'ተው', del:'ሰርዝ',
+    confirmDel:'ለማረጋገጥ ሰርዝን እንደገና ይንኩ', saved:'ክስተቱ ተቀምጧል', deleted:'ክስተቱ ተሰርዟል',
+    exported:'ምትኬ ወርዷል', imported:'{n} ክስተቶች ገብተዋል', badFile:'ልክ ያልሆነ የምትኬ ፋይል',
+    needTitle:'ርዕስና ቀን ያስገቡ', endErr:'የመጨረሻ ሰዓት ከመጀመሪያው በኋላ መሆን አለበት',
+    notifyOn:'ማሳወቂያ ነቅቷል', notifyOff:'ማሳወቂያ ታግዷል ወይም አይደገፍም', eth:'ኢትዮጵያዊ',
+    remnone:'ማስታወሻ የለም', rem0:'በጀመረበት ሰዓት', rem10:'10 ደቂቃ በፊት', rem60:'1 ሰዓት በፊት', rem1440:'1 ቀን በፊት',
+    work:'ሥራ', personal:'የግል', meeting:'ስብሰባ', birthday:'የልደት ቀን', other:'ሌላ',
+    tLang:'ቋንቋ', tTheme:'ጨለማ / ብሩህ', tNotify:'ማሳወቂያ አንቃ', tExport:'ምትኬ አውጣ', tImport:'ምትኬ አስገባ' }
+};
+const MONTHS = {
+  en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+  am: ['ጃንዩወሪ','ፌብሩወሪ','ማርች','ኤፕሪል','ሜይ','ጁን','ጁላይ','ኦገስት','ሴፕቴምበር','ኦክቶበር','ኖቬምበር','ዲሴምበር'] };
+const DAYS = {
+  en: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+  am: ['እሑድ','ሰኞ','ማክሰኞ','ረቡዕ','ሐሙስ','አርብ','ቅዳሜ'] };
+const DAYS_S = {
+  en: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+  am: ['እሑ','ሰኞ','ማክ','ረቡ','ሐሙ','አርብ','ቅዳ'] };
+const ETH = {
+  en: ['Meskerem','Tikimt','Hidar','Tahsas','Tir','Yekatit','Megabit','Miazia','Ginbot','Sene','Hamle','Nehase','Pagume'],
+  am: ['መስከረም','ጥቅምት','ኅዳር','ታኅሣሥ','ጥር','የካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰኔ','ሐምሌ','ነሐሴ','ጳጉሜ'] };
+const CATS = ['work','personal','meeting','birthday','other'];
+const REMS = ['none','0','10','60','1440'];
+/* Public holidays: Ethiopian-date based (month-day) and fixed Gregorian (MM-DD).
+   Moving religious holidays (Easter, Eid) are not included. */
+const HOL_ETH = { '1-1':['Ethiopian New Year (Enkutatash)','እንቁጣጣሽ (አዲስ ዓመት)'], '1-17':['Meskel','መስቀል'],
+  '4-29':['Genna (Ethiopian Christmas)','ገና'], '5-11':['Timkat (Epiphany)','ጥምቀት'], '6-23':['Adwa Victory Day','የአድዋ ድል በዓል'] };
+const HOL_G = { '05-01':['Labour Day','የሠራተኞች ቀን'], '05-05':["Patriots' Victory Day",'የአርበኞች ቀን'],
+  '05-28':['Downfall of the Derg','ደርግ የወደቀበት ቀን'] };
+
+/* ---------- 2. Storage and state ---------- */
+const load = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? fb : v; } catch (e) { return fb; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast('Storage error'); } };
+const S = { events: load('gech_events', []), prefs: load('gech_prefs', {}), view: 'month', date: new Date(), q: '', cat: 'all', editId: null, armed: null };
+if (!Array.isArray(S.events)) S.events = [];
+S.prefs.lang = S.prefs.lang === 'am' ? 'am' : 'en';
+S.prefs.theme = S.prefs.theme || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const fired = load('gech_fired', {});
+const t = k => (TXT[S.prefs.lang][k] != null ? TXT[S.prefs.lang][k] : (TXT.en[k] || k));
+const persist = () => store('gech_events', S.events);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+/* ---------- 3. Date helpers ---------- */
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+
+/* Gregorian -> Ethiopian via Julian Day Number */
+function toEth(d) {
+  const m = d.getMonth() + 1, a = Math.floor((14 - m) / 12), yy = d.getFullYear() + 4800 - a, mm = m + 12 * a - 3;
+  const jdn = d.getDate() + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+  const r = (jdn - 1723856) % 1461, n = (r % 365) + 365 * Math.floor(r / 1460);
+  return { y: 4 * Math.floor((jdn - 1723856) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460), m: Math.floor(n / 30) + 1, d: (n % 30) + 1 };
+}
+const ethStr = d => { const e = toEth(d); return `${ETH[S.prefs.lang][e.m - 1]} ${e.d}, ${e.y}`; };
+function holiday(d) {
+  const e = toEth(d), h = HOL_ETH[e.m + '-' + e.d] || HOL_G[pad(d.getMonth() + 1) + '-' + pad(d.getDate())];
+  return h ? h[S.prefs.lang === 'am' ? 1 : 0] : null;
+}
+
+/* ---------- 4. Rendering ---------- */
+const match = e => (S.cat === 'all' || e.category === S.cat) && (!S.q || [e.title, e.location, e.description].join(' ').toLowerCase().includes(S.q));
+const dayEvents = ds => S.events.filter(e => e.date === ds && match(e)).sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+
+function applyStatic() {
+  document.documentElement.lang = S.prefs.lang;
+  document.documentElement.dataset.theme = S.prefs.theme;
+  $$('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  $$('[data-tt]').forEach(el => el.title = t(el.dataset.tt));
+  $('#search').placeholder = t('search');
+  $('#btnLang').textContent = S.prefs.lang === 'en' ? 'አማ' : 'EN';
+  $('#btnTheme').textContent = S.prefs.theme === 'dark' ? '☀️' : '🌙';
+  $('#fab').setAttribute('aria-label', t('add'));
+  const opts = (arr, pre) => arr.map(k => `<option value="${k}">${t(pre + k)}</option>`).join('');
+  const keep = (sel, html, def) => { const v = sel.value || def; sel.innerHTML = html; sel.value = v; };
+  keep($('#filterCat'), `<option value="all">${t('allCats')}</option>` + opts(CATS, ''), 'all');
+  keep($('#fCat'), opts(CATS, ''), 'work');
+  keep($('#fRem'), opts(REMS, 'rem'), 'none');
+}
+
+const card = e => `<div class="card-ev c-${e.category}"><div class="eb" data-edit="${e.id}"><div class="et">${esc(e.title)}</div>
+  <div class="em">🕒 ${e.start || '—'}${e.end ? ' – ' + e.end : ''}${e.location ? ' · 📍 ' + esc(e.location) : ''}</div>
+  ${e.description ? `<div class="ed">${esc(e.description)}</div>` : ''}<span class="tag">${t(e.category)}</span></div>
+  <div class="ea"><button data-edit="${e.id}" aria-label="${t('edit')}">✏️</button><button data-del="${e.id}" aria-label="${t('del')}">🗑️</button></div></div>`;
+
+function dayBlock(d) {
+  const ds = ymd(d), h = holiday(d), evs = dayEvents(ds);
+  return `<div class="dayblock${ds === ymd(new Date()) ? ' is-today' : ''}"><div class="dh"><b>${DAYS[S.prefs.lang][d.getDay()]} ${d.getDate()}</b><span>${ethStr(d)}</span></div>
+    ${h ? `<div class="hol">🎉 ${esc(h)}</div>` : ''}${evs.length ? evs.map(card).join('') : `<p class="muted">${t('none')}</p>`}
+    <button class="mini" data-add="${ds}">＋ ${t('add')}</button></div>`;
+}
+
+function monthView() {
+  const a = S.date, first = new Date(a.getFullYear(), a.getMonth(), 1), start = addDays(first, -first.getDay()), td = ymd(new Date());
+  let h = '<div class="mgrid">' + DAYS_S[S.prefs.lang].map(x => `<div class="wd">${x}</div>`).join('');
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(start, i), ds = ymd(d), evs = dayEvents(ds), hol = holiday(d);
+    h += `<div class="cell${d.getMonth() !== a.getMonth() ? ' dim' : ''}${ds === td ? ' today' : ''}" data-day="${ds}">
+      <div class="cn"><b>${d.getDate()}</b><i>${toEth(d).d}</i></div>
+      ${hol ? `<div class="chip hol" title="${esc(hol)}">${esc(hol)}</div>` : ''}
+      ${evs.slice(0, 2).map(e => `<div class="chip c-${e.category}" data-edit="${e.id}">${esc(e.title)}</div>`).join('')}
+      ${evs.length > 2 ? `<div class="more">+${evs.length - 2}</div>` : ''}</div>`;
+  }
+  return h + '</div>';
+}
+
+function weekView() {
+  const s = addDays(S.date, -S.date.getDay());
+  return '<div class="wgrid">' + [0, 1, 2, 3, 4, 5, 6].map(i => dayBlock(addDays(s, i))).join('') + '</div>';
+}
+
+function titleText() {
+  const d = S.date, L = S.prefs.lang;
+  if (S.view === 'month') return `${MONTHS[L][d.getMonth()]} ${d.getFullYear()}`;
+  if (S.view === 'week') {
+    const s = addDays(d, -d.getDay()), e = addDays(s, 6);
+    return `${s.getDate()} ${MONTHS[L][s.getMonth()].slice(0, 3)} – ${e.getDate()} ${MONTHS[L][e.getMonth()].slice(0, 3)} ${e.getFullYear()}`;
+  }
+  return `${DAYS[L][d.getDay()]}, ${d.getDate()} ${MONTHS[L][d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function renderSide() {
+  const n = new Date(), L = S.prefs.lang, h = holiday(n), c = S.events.filter(e => e.date === ymd(n)).length;
+  $('#todayBox').innerHTML = `<div class="big">${n.getDate()}</div><div><b>${DAYS[L][n.getDay()]}, ${MONTHS[L][n.getMonth()]} ${n.getFullYear()}</b><br>
+    <span>${t('eth')}: ${ethStr(n)}</span>${h ? `<br><span class="hol">🎉 ${esc(h)}</span>` : ''}<br><span>${c} ${t('events')}</span></div>`;
+  const now = ymd(n) + ' ' + pad(n.getHours()) + ':' + pad(n.getMinutes()), key = e => e.date + ' ' + (e.start || '00:00');
+  const up = S.events.filter(e => e.date + ' ' + (e.start || '23:59') >= now).sort((a, b) => key(a).localeCompare(key(b))).slice(0, 6);
+  $('#upcoming').innerHTML = up.length ? up.map(e => `<li class="c-${e.category}" data-edit="${e.id}"><b>${esc(e.title)}</b><small>${e.date} ${e.start || ''}</small></li>`).join('') : `<li class="muted">${t('none')}</li>`;
+}
+
+function render() {
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === S.view));
+  $('#title').textContent = titleText();
+  const e = toEth(S.view === 'month' ? new Date(S.date.getFullYear(), S.date.getMonth(), 15) : S.date);
+  $('#sub').textContent = S.view === 'month' ? `${t('eth')}: ${ETH[S.prefs.lang][e.m - 1]} ${e.y}` : `${t('eth')}: ${ethStr(S.date)}`;
+  const v = $('#view');
+  v.innerHTML = S.view === 'month' ? monthView() : S.view === 'week' ? weekView() : dayBlock(S.date);
+  v.classList.remove('fade'); void v.offsetWidth; v.classList.add('fade');
+  renderSide();
+}
+
+/* ---------- 5. Add / edit / delete ---------- */
+function openModal(id, ds) {
+  const e = id ? S.events.find(x => x.id === id) : null;
+  S.editId = e ? e.id : null;
+  $('#mTitle').textContent = t(e ? 'edit' : 'add');
+  $('#fTitle').value = e ? e.title : '';
+  $('#fDate').value = e ? e.date : (ds || ymd(S.date));
+  $('#fStart').value = e ? e.start : '';
+  $('#fEnd').value = e ? e.end : '';
+  $('#fLoc').value = e ? e.location : '';
+  $('#fCat').value = e ? e.category : 'work';
+  $('#fRem').value = e ? e.reminder : 'none';
+  $('#fDesc').value = e ? e.description : '';
+  $('#btnDelete').hidden = !e;
+  $('#modal').hidden = false;
+  setTimeout(() => $('#fTitle').focus(), 60);
+}
+const closeModal = () => { $('#modal').hidden = true; S.editId = null; };
+
+function removeEvent(id) {
+  if (S.armed !== id) { // first tap arms, second tap confirms
+    S.armed = id; toast(t('confirmDel'));
+    setTimeout(() => { if (S.armed === id) S.armed = null; }, 3000);
+    return;
+  }
+  S.armed = null; S.events = S.events.filter(e => e.id !== id);
+  persist(); closeModal(); render(); toast(t('deleted'));
+}
+
+function saveEvent(ev) {
+  ev.preventDefault();
+  const o = { title: $('#fTitle').value.trim(), date: $('#fDate').value, start: $('#fStart').value, end: $('#fEnd').value,
+    location: $('#fLoc').value.trim(), category: $('#fCat').value, reminder: $('#fRem').value, description: $('#fDesc').value.trim() };
+  if (!o.title || !o.date) return toast(t('needTitle'));
+  if (o.start && o.end && o.end <= o.start) return toast(t('endErr'));
+  const i = S.events.findIndex(x => x.id === S.editId);
+  if (i >= 0) S.events[i] = { ...S.events[i], ...o }; else S.events.push({ id: uid(), ...o });
+  persist(); closeModal(); S.date = parse(o.date); render(); toast(t('saved'));
+}
+
+/* ---------- 6. Reminders and notifications ---------- */
+let tt;
+function toast(m) {
+  const el = $('#toast'); el.textContent = m; el.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2800);
+}
+function notify(e) {
+  toast('🔔 ' + e.title + ' ' + (e.start || ''));
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try { new Notification(e.title, { body: `${e.date} ${e.start || ''} ${e.location || ''}`.trim() }); } catch (x) { /* some Android browsers block this; toast already shown */ }
+  }
+}
+function checkReminders() {
+  const now = Date.now(); let changed = false;
+  S.events.forEach(e => {
+    if (!e.reminder || e.reminder === 'none') return;
+    const [y, m, d] = e.date.split('-').map(Number), [hh, mm] = (e.start || '09:00').split(':').map(Number);
+    const st = new Date(y, m - 1, d, hh, mm).getTime(), at = st - Number(e.reminder) * 60000;
+    const key = [e.id, e.date, e.start, e.reminder].join('|');
+    if (now >= at && now < st + 3600000 && !fired[key]) { fired[key] = 1; changed = true; notify(e); }
+  });
+  if (changed) store('gech_fired', fired);
+}
+
+/* ---------- 7. Backup: export / import ---------- */
+function exportBackup() {
+  const blob = new Blob([JSON.stringify({ app: 'GECH PRO CALENDAR', events: S.events }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'gech-calendar-backup-' + ymd(new Date()) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast(t('exported'));
+}
+function importBackup(ev) {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const j = JSON.parse(r.result), arr = Array.isArray(j) ? j : j.events; let n = 0;
+      if (!Array.isArray(arr)) throw new Error('bad');
+      arr.forEach(x => {
+        if (!x || typeof x.title !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x.date)) return;
+        const o = { id: String(x.id || uid()), title: x.title, date: x.date, start: x.start || '', end: x.end || '', location: x.location || '',
+          category: CATS.includes(x.category) ? x.category : 'other', reminder: REMS.includes(String(x.reminder)) ? String(x.reminder) : 'none', description: x.description || '' };
+        const i = S.events.findIndex(y => y.id === o.id);
+        if (i >= 0) S.events[i] = o; else S.events.push(o);
+        n++;
+      });
+      persist(); render(); toast(t('imported').replace('{n}', n));
+    } catch (x) { toast(t('badFile')); }
+  };
+  r.readAsText(f); ev.target.value = '';
+}
+
+/* ---------- 8. Wire up every button ---------- */
+const step = dir => {
+  const d = S.date;
+  S.date = S.view === 'month' ? new Date(d.getFullYear(), d.getMonth() + dir, 1) : addDays(d, dir * (S.view === 'week' ? 7 : 1));
+  render();
+};
+$('#prev').onclick = () => step(-1);
+$('#next').onclick = () => step(1);
+$('#today').onclick = () => { S.date = new Date(); render(); };
+$$('#tabs button').forEach(b => b.onclick = () => { S.view = b.dataset.view; render(); });
+$('#btnLang').onclick = () => { S.prefs.lang = S.prefs.lang === 'en' ? 'am' : 'en'; store('gech_prefs', S.prefs); applyStatic(); render(); };
+$('#btnTheme').onclick = () => { S.prefs.theme = S.prefs.theme === 'dark' ? 'light' : 'dark'; store('gech_prefs', S.prefs); applyStatic(); };
+$('#btnNotify').onclick = () => {
+  if (!('Notification' in window)) return toast(t('notifyOff'));
+  Promise.resolve(Notification.requestPermission()).then(p => toast(t(p === 'granted' ? 'notifyOn' : 'notifyOff')));
+};
+$('#btnExport').onclick = exportBackup;
+$('#btnImport').onclick = () => $('#fileImport').click();
+$('#fileImport').onchange = importBackup;
+$('#search').oninput = e => { S.q = e.target.value.toLowerCase().trim(); render(); };
+$('#filterCat').onchange = e => { S.cat = e.target.value; render(); };
+$('#fab').onclick = () => openModal(null, ymd(S.date));
+$('#evForm').onsubmit = saveEvent;
+$('#btnCancel').onclick = closeModal;
+$('#btnDelete').onclick = () => removeEvent(S.editId);
+$('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+$('#upcoming').onclick = e => { const li = e.target.closest('[data-edit]'); if (li) openModal(li.dataset.edit); };
+$('#view').onclick = e => {
+  const dl = e.target.closest('[data-del]'), ed = e.target.closest('[data-edit]'), ad = e.target.closest('[data-add]'), dy = e.target.closest('[data-day]');
+  if (dl) removeEvent(dl.dataset.del);
+  else if (ed) openModal(ed.dataset.edit);
+  else if (ad) openModal(null, ad.dataset.add);
+  else if (dy) { S.date = parse(dy.dataset.day); S.view = 'day'; render(); }
+};
+
+applyStatic();
+render();
+checkReminders();
+setInterval(checkReminders, 20000);
+setInterval(renderSide, 60000);
+
+</script>
+</body>
+</html>
